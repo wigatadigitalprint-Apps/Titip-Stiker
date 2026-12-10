@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "StickerTransaction": {
+      "title": "StickerTransaction",
+      "description": "A single sticker stock deposit (MASUK) or daily usage (KELUAR) record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the shop owner who created this transaction.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "type": {
+          "type": "string",
+          "description": "Sticker material type.",
+          "enum": ["CHROMO", "VINIL"]
+        },
+        "kind": {
+          "type": "string",
+          "description": "Transaction direction: deposit (MASUK) or usage (KELUAR).",
+          "enum": ["MASUK", "KELUAR"]
+        },
+        "qty": {
+          "type": "integer",
+          "description": "Positive integer quantity of sticker sheets/rolls."
+        },
+        "date": {
+          "type": "string",
+          "description": "Transaction calendar date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional usage note.",
+          "maxLength": 200
+        },
+        "shop": {
+          "type": "string",
+          "description": "Optional print shop name where stock is deposited.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp."
+        }
+      },
+      "required": ["ownerId", "type", "kind", "qty", "date", "note", "shop", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/stickerTransactions/{transactionId}": {
+      "schema": {
+        "$ref": "#/entities/StickerTransaction"
+      },
+      "description": "Owner-scoped sticker deposit and usage ledger entries."
+    }
+  }
+}

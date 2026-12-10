@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Sticker layer orange -->
+  <rect x="128" y="112" width="256" height="288" rx="32" fill="#f97316" transform="rotate(6 256 256)"/>
+  <!-- Sticker layer white -->
+  <rect x="116" y="116" width="268" height="280" rx="32" fill="#ffffff"/>
+  <!-- Folded sticker corner -->
+  <path d="M320 116 L384 180 L336 180 C327 180 320 173 320 164 Z" fill="#dbeafe"/>
+  <path d="M320 116 L384 180 L320 180 Z" fill="#93c5fd" opacity="0.5"/>
+  <!-- Brand 'W' mark -->
+  <path d="M164 210 L192 316 L226 242 L260 316 L288 210" fill="none" stroke="#1d4ed8" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Accent dot -->
+  <circle cx="322" cy="306" r="16" fill="#f97316"/>
+</svg>

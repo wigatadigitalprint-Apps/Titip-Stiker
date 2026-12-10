@@ -1,0 +1,6 @@
+{
+  "name": "Stok Titipan Stiker",
+  "description": "Aplikasi pencatatan stok titipan dan pemakaian harian stiker Chromo & Vinil untuk Wigata Digital Print.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
