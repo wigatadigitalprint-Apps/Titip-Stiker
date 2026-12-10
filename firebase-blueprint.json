@@ -7,9 +7,14 @@
       "properties": {
         "ownerId": {
           "type": "string",
-          "description": "Firebase Auth UID of the shop owner who created this transaction.",
+          "description": "Firebase Auth UID of the user who created this transaction.",
           "minLength": 1,
           "maxLength": 128
+        },
+        "shopId": {
+          "type": "string",
+          "description": "Shared shop identifier for Wigata team access.",
+          "enum": ["wigata"]
         },
         "type": {
           "type": "string",
@@ -49,14 +54,104 @@
         }
       },
       "required": ["ownerId", "type", "kind", "qty", "date", "note", "shop", "createdAt"]
+    },
+    "ShopStockSummary": {
+      "title": "ShopStockSummary",
+      "description": "Real-time non-PII live stock totals readable by Wigata employees without login friction.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "enum": ["wigata"]
+        },
+        "chromoStock": { "type": "integer" },
+        "chromoMasuk": { "type": "integer" },
+        "chromoKeluar": { "type": "integer" },
+        "chromoLastDate": { "type": "string", "maxLength": 20 },
+        "chromoLastTime": { "type": "string", "maxLength": 20 },
+        "vinilStock": { "type": "integer" },
+        "vinilMasuk": { "type": "integer" },
+        "vinilKeluar": { "type": "integer" },
+        "vinilLastDate": { "type": "string", "maxLength": 20 },
+        "vinilLastTime": { "type": "string", "maxLength": 20 },
+        "todayDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "todayChromo": { "type": "integer" },
+        "todayVinil": { "type": "integer" },
+        "weekChromo": { "type": "integer" },
+        "weekVinil": { "type": "integer" },
+        "monthChromo": { "type": "integer" },
+        "monthVinil": { "type": "integer" },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "chromoStock",
+        "chromoMasuk",
+        "chromoKeluar",
+        "chromoLastDate",
+        "chromoLastTime",
+        "vinilStock",
+        "vinilMasuk",
+        "vinilKeluar",
+        "vinilLastDate",
+        "vinilLastTime",
+        "todayDate",
+        "todayChromo",
+        "todayVinil",
+        "weekChromo",
+        "weekVinil",
+        "monthChromo",
+        "monthVinil",
+        "updatedAt"
+      ]
+    },
+    "AllowedEmployee": {
+      "title": "AllowedEmployee",
+      "description": "Approved Wigata employee email allowed to record daily sticker transactions.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "name", "addedBy", "createdAt"]
     }
   },
   "firestore": {
     "/stickerTransactions/{transactionId}": {
-      "schema": {
-        "$ref": "#/entities/StickerTransaction"
-      },
-      "description": "Owner-scoped sticker deposit and usage ledger entries."
+      "schema": { "$ref": "#/entities/StickerTransaction" },
+      "description": "Wigata sticker deposit and usage ledger entries."
+    },
+    "/shopStock/{stockId}": {
+      "schema": { "$ref": "#/entities/ShopStockSummary" },
+      "description": "Single live stock summary document (/shopStock/wigata) for instant employee stock checks."
+    },
+    "/allowedEmployees/{employeeEmail}": {
+      "schema": { "$ref": "#/entities/AllowedEmployee" },
+      "description": "Approved employee accounts managed by the Wigata shop owner."
     }
   }
 }
