@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { auth, googleProvider } from './lib/firebase';
+import { auth, firebaseProjectId, googleProvider } from './lib/firebase';
 import {
   addAllowedEmployee,
   checkEmployeeRole,
@@ -119,6 +119,8 @@ export default function App() {
   const [role, setRole] = useState<UserRole>('viewer');
   const [roleReady, setRoleReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState<string | null>(null);
+  const [domainCopied, setDomainCopied] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
 
   // Realtime live stock board (/shopStock/wigata) visible to all employees without login
@@ -375,11 +377,26 @@ export default function App() {
   async function handleGoogleLogin() {
     setAuthBusy(true);
     setAuthError(null);
+    setUnauthorizedDomain(null);
     try {
       await signInWithPopup(auth, googleProvider);
       setUseLocalDraftMode(false);
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Gagal masuk dengan akun Google.');
+      const code = (err as { code?: string })?.code ?? '';
+      const message = err instanceof Error ? err.message : 'Gagal masuk dengan akun Google.';
+      if (code === 'auth/unauthorized-domain' || message.includes('auth/unauthorized-domain')) {
+        const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+        setUnauthorizedDomain(currentHost);
+        setAuthError(
+          `Domain "${currentHost}" belum masuk daftar Authorized Domains di Firebase Authentication.`,
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError('Popup login diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.');
+      } else if (code === 'auth/popup-closed-by-user') {
+        setAuthError('Login dibatalkan sebelum selesai.');
+      } else {
+        setAuthError(message);
+      }
     } finally {
       setAuthBusy(false);
     }
@@ -880,8 +897,50 @@ Pemakaian hari ini: Chromo ${activeSummary.todayChromo}, Vinil ${activeSummary.t
         </section>
 
         {authError && (
-          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800">
-            Gagal autentikasi Google: {authError}
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-900">
+            <div className="font-bold">Gagal autentikasi Google: {authError}</div>
+            {unauthorizedDomain && (
+              <div className="mt-2.5 space-y-2 rounded-lg border border-red-200 bg-white/90 p-3 text-xs text-slate-700">
+                <p>
+                  Domain yang dibuka sekarang:{' '}
+                  <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-bold text-slate-900">
+                    {unauthorizedDomain}
+                  </code>
+                </p>
+                <ol className="list-decimal space-y-1 pl-4">
+                  <li>
+                    Buka{' '}
+                    <a
+                      href={`https://console.firebase.google.com/project/${firebaseProjectId}/authentication/settings`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-blue-700 underline hover:text-blue-900"
+                    >
+                      Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains
+                    </a>
+                    .
+                  </li>
+                  <li>
+                    Klik <strong>Add domain</strong>, lalu tempel domain di atas dan simpan.
+                  </li>
+                  <li>Kembali ke halaman ini lalu klik <strong>Login Admin / Karyawan</strong> lagi.</li>
+                </ol>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const ok = await copyText(unauthorizedDomain);
+                    if (ok) {
+                      setDomainCopied(true);
+                      setTimeout(() => setDomainCopied(false), 2500);
+                    }
+                  }}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                >
+                  <Copy size={13} />
+                  <span>{domainCopied ? 'Domain Tersalin!' : 'Salin Domain Ini'}</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
